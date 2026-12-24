@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H3C Family Print Studio</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Configure Tailwind for class-based dark mode and custom Bambu green accents -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bambu: {
+              400: '#22d37a',
+              500: '#00ae42',
+              600: '#008f36',
+              700: '#00732b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Smooth scrolling and subtle custom scrollbars */
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-panel { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Hide scrollbar for horizontal nav on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 selection:bg-bambu-500/30 selection:text-bambu-400">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-3 rounded-xl shadow-xl border border-zinc-700 dark:border-zinc-300 text-sm font-medium flex items-center gap-2">
+    <span id="toast-icon" class="text-bambu-400 dark:text-bambu-600">●</span>
+    <span id="toast-message">Saved!</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-zinc-950/85 border-b border-slate-200 dark:border-zinc-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bambu-400 to-bambu-600 flex items-center justify-center shadow-lg shadow-bambu-500/20 text-zinc-950 font-extrabold text-lg shrink-0">
+          H3
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+            H3C Family Print Studio
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-bambu-500/15 text-bambu-600 dark:text-bambu-400 border border-bambu-500/25">9-Tool SwapTek</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Bambu Lab H3C + AMS 3H Companion</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+          <span class="w-2 h-2 rounded-full bg-bambu-500 animate-pulse"></span>
+          Local Auto-Save
+        </span>
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 transition">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar">
+      <div class="flex gap-1 sm:gap-2 pb-2 min-w-max" role="tablist">
+        <button data-tab="wizard" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>🧙</span> Settings Wizard
+        </button>
+        <button data-tab="loadout" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>🎛️</span> H3C & AMS 3H Loadout
+        </button>
+        <button data-tab="materials" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>🛡️</span> Material Safety & Tips
+        </button>
+        <button data-tab="checklist" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>✅</span> Pre-Flight Checklist
+        </button>
+        <button data-tab="troubleshooter" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>🔍</span> Troubleshooter
+        </button>
+        <button data-tab="queue" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+          <span>📋</span> Family Queue & Cost
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Friendly 3-Step Quick Start Banner -->
+    <section class="mb-6 rounded-2xl bg-gradient-to-r from-bambu-500/15 via-bambu-500/5 to-transparent border border-bambu-500/25 p-4 sm:p-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+            <span>👋</span> Welcome to your H3C Family Studio!
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-0.5">
+            New to 3D printing? Follow these 3 easy steps every time you download a file:
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <button type="button" onclick="setActiveTab('wizard')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-bambu-500 transition shadow-sm">
+            <span class="w-5 h-5 rounded-full bg-bambu-500 text-white flex items-center justify-center text-[11px] font-bold">1</span>
+            Pick Settings
+          </button>
+          <span class="text-slate-400 dark:text-zinc-600">→</span>
+          <button type="button" onclick="setActiveTab('checklist')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-bambu-500 transition shadow-sm">
+            <span class="w-5 h-5 rounded-full bg-bambu-500 text-white flex items-center justify-center text-[11px] font-bold">2</span>
+            Check Hardware
+          </button>
+          <span class="text-slate-400 dark:text-zinc-600">→</span>
+          <button type="button" onclick="setActiveTab('loadout')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-bambu-500 text-white hover:bg-bambu-600 transition shadow-sm">
+            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-bold">3</span>
+            Print!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: SETTINGS WIZARD ==================== -->
+    <section id="tab-wizard" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">What Are We Printing?</h2>
+          <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Pick what you're making and what matters most—we'll give you the exact Bambu Studio recipe.</p>
+        </div>
+        <button id="copy-settings-btn" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white font-semibold text-sm shadow-lg shadow-bambu-500/20 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copy Settings Summary
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Left Selectors -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Use Case -->
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-3">1. Choose Use Case</h3>
+            <div id="use-case-options" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Priority -->
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-3">2. Choose Priority</h3>
+            <div id="priority-options" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Output Recipe -->
+        <div class="lg:col-span-7">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-200 dark:border-zinc-800 shadow-sm h-full flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-zinc-800">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-bambu-600 dark:text-bambu-400">Recommended Bambu Studio Recipe</span>
+                <h3 id="recipe-title" class="text-xl font-bold mt-0.5">Decorative Toy / Figurine</h3>
+              </div>
+              <span id="recipe-filament-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-bambu-500/15 text-bambu-600 dark:text-bambu-400 border border-bambu-500/30">PLA Recommended</span>
+            </div>
+
+            <!-- Settings Grid -->
+            <div id="recipe-grid" class="grid sm:grid-cols-2 gap-3.5 my-5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Friendly Tip Box -->
+            <div class="mt-auto bg-slate-50 dark:bg-zinc-950 rounded-xl p-4 border border-slate-200 dark:border-zinc-800 flex items-start gap-3">
+              <div class="text-xl shrink-0">💡</div>
+              <div>
+                <h4 class="text-sm font-semibold">Why these settings? (Plain English)</h4>
+                <p id="recipe-tip" class="text-sm text-slate-600 dark:text-zinc-400 mt-0.5 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Jargon Decoder -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm">
+        <h3 class="text-sm font-bold flex items-center gap-2 mb-3">
+          <span>📖</span> Quick Jargon Decoder
+          <span class="text-xs font-normal text-slate-500 dark:text-zinc-400">— everyday meanings for Bambu Studio words</span>
+        </h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div class="font-bold text-bambu-600 dark:text-bambu-400">Wall Loops</div>
+            <p class="text-slate-600 dark:text-zinc-400 mt-1">How thick the outside shell is. More walls = much stronger parts.</p>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div class="font-bold text-bambu-600 dark:text-bambu-400">Gyroid Infill</div>
+            <p class="text-slate-600 dark:text-zinc-400 mt-1">A wavy honeycomb pattern inside the print. Strong in every direction.</p>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div class="font-bold text-bambu-600 dark:text-bambu-400">Supports</div>
+            <p class="text-slate-600 dark:text-zinc-400 mt-1">Temporary scaffolding holding up arms or overhangs so they don't droop.</p>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div class="font-bold text-bambu-600 dark:text-bambu-400">Brim</div>
+            <p class="text-slate-600 dark:text-zinc-400 mt-1">A thin flat skirt around the bottom edge to help small parts stick down.</p>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+            <div class="font-bold text-bambu-600 dark:text-bambu-400">Hygroscopic</div>
+            <p class="text-slate-600 dark:text-zinc-400 mt-1">Filament that acts like a sponge for air moisture—needs drying first!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: H3C & AMS 3H LOADOUT ==================== -->
+    <section id="tab-loadout" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">H3C & AMS 3H Loadout Tracker</h2>
+          <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Click any SwapTek tool (1–9) to edit filament, color, nozzle size, and active 85°C drying slots. Auto-saved in your browser.</p>
+        </div>
+        <button id="reset-loadout-btn" type="button"
+          class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-sm font-semibold transition">
+          Reset Defaults
+        </button>
+      </div>
+
+      <!-- Warnings Banner (dynamic) -->
+      <div id="loadout-warnings" class="space-y-2"></div>
+
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800">
+          <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">Loaded Tools</div>
+          <div id="stat-loaded" class="text-2xl font-bold mt-1">0 / 9</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800">
+          <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">Active Drying (85°C)</div>
+          <div id="stat-drying" class="text-2xl font-bold mt-1">0 / 2</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800">
+          <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">Hygroscopic Alerts</div>
+          <div id="stat-alerts" class="text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800">
+          <div class="text-xs font-medium text-slate-500 dark:text-zinc-400">Tool 9 Bypass</div>
+          <div id="stat-tool9" class="text-lg font-bold mt-1.5 truncate">2.85mm TPU</div>
+        </div>
+      </div>
+
+      <!-- 9-Tool Visual Grid -->
+      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MATERIAL SAFETY & TIPS ==================== -->
+    <section id="tab-materials" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Material Safety & H3C Tips</h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Quick guide for the H3C's 350°C hardened nozzles and 65°C heated chamber—so everyone prints safely.</p>
+      </div>
+
+      <!-- Material Cards -->
+      <div id="materials-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Special H3C Callout Cards -->
+      <div class="grid md:grid-cols-2 gap-4 pt-2">
+        <div class="rounded-2xl p-6 bg-gradient-to-br from-cyan-500/10 via-fuchsia-500/10 to-yellow-500/10 border border-slate-200 dark:border-zinc-800 shadow-sm">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🎨</span>
+            <h3 class="text-lg font-bold">CMYKW 5-Tool Color Blending</h3>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed mb-3">
+            Load <strong>Cyan, Magenta, Yellow, Black (K), and White</strong> PLA across 5 of your SwapTek tools. By stacking ultra-thin translucent layers, the H3C can blend hundreds of custom shades and photo-like lithophanes without buying a separate spool for every color!
+          </p>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">Cyan</span>
+            <span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300">Magenta</span>
+            <span class="px-2.5 py-1 rounded-full bg-yellow-500/20 text-yellow-800 dark:text-yellow-300">Yellow</span>
+            <span class="px-2.5 py-1 rounded-full bg-zinc-500/25 text-zinc-800 dark:text-zinc-200">Black</span>
+            <span class="px-2.5 py-1 rounded-full bg-white text-zinc-800 border border-slate-300">White</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-6 bg-gradient-to-br from-bambu-500/10 to-emerald-500/5 border border-bambu-500/25 shadow-sm">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🧩</span>
+            <h3 class="text-lg font-bold">Mixed-Material Zero-Gap Supports</h3>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed mb-3">
+            PLA and PETG don't like sticking to each other—which is awesome for supports! In Bambu Studio, print your model in <strong>PLA</strong> and set the <strong>Support Interface</strong> filament to <strong>PETG</strong> with a <strong>0mm Top Z Distance</strong>. The supports snap off cleanly leaving a smooth bottom surface.
+          </p>
+          <div class="text-xs font-medium text-bambu-700 dark:text-bambu-400 bg-bambu-500/10 rounded-lg px-3 py-2 border border-bambu-500/20">
+            Setting: Support → Top Z Distance: <strong>0 mm</strong> · Top Interface Layers: <strong>2–3</strong> · Prime Tower: <strong>Enabled</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PRE-FLIGHT CHECKLIST ==================== -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">STL-to-Print Pre-Flight Checklist</h2>
+          <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Run through these quick checks before hitting Print in Bambu Studio to avoid spaghetti disasters.</p>
+        </div>
+        <button id="reset-checklist-btn" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-sm font-semibold transition">
+          Reset Checklist
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm">
+        <div class="flex items-center justify-between text-sm font-semibold mb-2">
+          <span id="checklist-status">0 of 8 checks completed</span>
+          <span id="checklist-percent" class="text-bambu-600 dark:text-bambu-400">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+          <div id="checklist-bar" class="h-full bg-gradient-to-r from-bambu-500 to-bambu-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="checklist-congrats" class="hidden text-sm text-bambu-600 dark:text-bambu-400 font-semibold mt-3">
+          🎉 Ready for takeoff! Go ahead and hit Print Plate in Bambu Studio.
+        </p>
+      </div>
+
+      <!-- Checklist Items -->
+      <div id="checklist-items" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TROUBLESHOOTER ==================== -->
+    <section id="tab-troubleshooter" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">My Print Looks Weird</h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Click any symptom below to see what's likely happening and how to fix it on the H3C.</p>
+      </div>
+
+      <div id="troubleshooter-grid" class="grid md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: FAMILY QUEUE & COST ==================== -->
+    <section id="tab-queue" class="tab-panel hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Family Queue & Cost Estimator</h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Request prints for the family board and estimate how much a print really costs in filament & power.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Family Print Queue (Left) -->
+        <div class="lg:col-span-7 space-y-4">
+          <form id="queue-form" class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+            <h3 class="text-base font-bold">Add a Family Print Request</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Print Name *</label>
+                <input id="q-name" required type="text" placeholder="e.g., Articulated Dragon"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Requested By *</label>
+                <input id="q-requester" required type="text" placeholder="e.g., Maya, Dad, Alex"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Color / Material</label>
+                <input id="q-material" type="text" placeholder="e.g., Silk Blue PLA"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Model URL (Optional)</label>
+                <input id="q-url" type="url" placeholder="https://makerworld.com/..."
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+            </div>
+            <button type="submit"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white font-semibold text-sm shadow-lg shadow-bambu-500/20 transition">
+              + Add to Print Queue
+            </button>
+          </form>
+
+          <!-- Queue List -->
+          <div id="queue-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Cost Estimator (Right) -->
+        <div class="lg:col-span-5">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4 sticky top-28">
+            <div>
+              <h3 class="text-base font-bold">Filament & Power Cost Estimator</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Grab the weight & time from Bambu Studio's Preview tab.</p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Filament Weight (grams)</label>
+                <input id="c-grams" type="number" min="0" step="1" value="85"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Spool Price ($ per kg)</label>
+                <input id="c-spool" type="number" min="0" step="0.5" value="20"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Print Time (hours)</label>
+                  <input id="c-hours" type="number" min="0" step="0.25" value="3.5"
+                    class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Electricity ($/kWh)</label>
+                  <input id="c-rate" type="number" min="0" step="0.01" value="0.16"
+                    class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-zinc-500">Assumes ~0.18 kW average power draw for the H3C during printing.</p>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 p-4 space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500 dark:text-zinc-400">Filament Cost</span>
+                <span id="out-filament" class="font-semibold">$1.70</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500 dark:text-zinc-400">Electricity Cost</span>
+                <span id="out-power" class="font-semibold">$0.10</span>
+              </div>
+              <div class="border-t border-slate-200 dark:border-zinc-800 pt-2 flex justify-between items-baseline">
+                <span class="font-bold">Total Estimated Cost</span>
+                <span id="out-total" class="text-2xl font-extrabold text-bambu-600 dark:text-bambu-400">$1.80</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal for Editing an H3C Tool Slot -->
+  <div id="tool-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="modal-tool-title" class="text-lg font-bold">Edit Tool 1</h3>
+          <p id="modal-tool-sub" class="text-xs text-slate-500 dark:text-zinc-400">AMS 3H Slot 1 · 1.75mm Filament</p>
+        </div>
+        <button id="modal-close" type="button" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Filament Material</label>
+          <select id="m-material" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500">
+            <option value="PLA">PLA</option>
+            <option value="PETG">PETG (Hygroscopic)</option>
+            <option value="TPU">TPU (Hygroscopic)</option>
+            <option value="ABS">ABS</option>
+            <option value="ASA">ASA</option>
+            <option value="PA">PA / Nylon (Hygroscopic)</option>
+            <option value="PVA">PVA (Support / Hygroscopic)</option>
+            <option value="Empty">Empty</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Color Swatch</label>
+            <div class="flex items-center gap-2">
+              <input id="m-color" type="color" class="w-11 h-10 rounded-lg border border-slate-300 dark:border-zinc-700 cursor-pointer bg-transparent" />
+              <input id="m-color-name" type="text" placeholder="e.g. Bambu Green"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-1">Nozzle Size</label>
+            <select id="m-nozzle" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-bambu-500">
+              <option value="0.2">0.2 mm (Ultra Detail)</option>
+              <option value="0.4">0.4 mm (Standard)</option>
+              <option value="0.6">0.6 mm (Fast / Strong)</option>
+              <option value="0.8">0.8 mm (Draft / Huge)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+          <div>
+            <div class="text-sm font-semibold">Active Drying Slot (85°C)</div>
+            <div class="text-xs text-slate-500 dark:text-zinc-400">AMS 3H supports up to 2 active drying slots at once.</div>
+          </div>
+          <input id="m-drying" type="checkbox" class="w-5 h-5 accent-bambu-500 rounded" />
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-zinc-800 text-sm font-semibold">Cancel</button>
+        <button id="modal-save" type="button" class="px-4 py-2 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-sm font-semibold">Save Tool</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-8 mt-8 border-t border-slate-200 dark:border-zinc-800 text-center text-xs text-slate-500 dark:text-zinc-500">
+    H3C Family Print Studio · Built for Bambu Lab H3C &amp; AMS 3H · 100% client-side &amp; GitHub Pages ready
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- UTILITY: TOAST ----------
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // ---------- UTILITY: SAFE CLIPBOARD ----------
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Settings summary copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ---------- THEME TOGGLE ----------
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem('h3c_theme');
+    if (savedTheme === 'light') {
+      htmlEl.classList.remove('dark');
+    } else {
+      htmlEl.classList.add('dark'); // Default dark theme
+    }
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('h3c_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ---------- TAB NAVIGATION ----------
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function setActiveTab(tabId) {
+      navTabs.forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap bg-bambu-500 text-white shadow-md shadow-bambu-500/20'
+          : 'nav-tab px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap text-slate-600 dark:text-zinc-400 hover:bg-slate-200/70 dark:hover:bg-zinc-900';
+      });
+      tabPanels.forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      localStorage.setItem('h3c_active_tab', tabId);
+    }
+    navTabs.forEach(btn => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+    setActiveTab(localStorage.getItem('h3c_active_tab') || 'wizard');
+
+    // ---------- TAB 1: SETTINGS WIZARD ----------
+    const useCases = [
+      { id: 'toy', label: 'Decorative Toy / Figurine', icon: '🧸', desc: 'Articulated dragons, desk buddies, gifts' },
+      { id: 'functional', label: 'Functional Household Part', icon: '🔧', desc: 'Hooks, brackets, organizers, repairs' },
+      { id: 'miniature', label: 'Detailed Miniature', icon: '🏰', desc: 'Tabletop figures, tiny intricate models' },
+      { id: 'tpu', label: 'Squishy / Flexible TPU', icon: '🧽', desc: 'Phone cases, bumpers, soft grips' },
+      { id: 'outdoor', label: 'Outdoor / Heat-Resistant', icon: '☀️', desc: 'Car mounts, garden clips, sun exposure' }
+    ];
+    const priorities = [
+      { id: 'fast', label: 'Fast Print', icon: '⚡', desc: 'Shortest print time' },
+      { id: 'strong', label: 'Extra Strong', icon: '💪', desc: 'Maximum durability' },
+      { id: 'smooth', label: 'Ultra-Smooth Finish', icon: '✨', desc: 'Least visible layer lines' }
+    ];
+
+    let selectedUseCase = 'toy';
+    let selectedPriority = 'smooth';
+
+    function getRecipe(uc, pr) {
+      const recipes = {
+        toy: {
+          title: 'Decorative Toy / Figurine',
+          filament: 'PLA / PLA Silk',
+          layer: pr === 'fast' ? '0.24 mm' : pr === 'smooth' ? '0.12 mm' : '0.20 mm',
+          walls: pr === 'strong' ? '4 walls' : '2–3 walls',
+          infill: pr === 'strong' ? '25% Gyroid' : pr === 'fast' ? '10% Grid' : '15% Gyroid',
+          supports: 'Tree (Auto) if overhangs > 45°',
+          interface: 'PETG zero-gap (0mm Z) for cleanest underside',
+          plate: 'Textured PEI (or Cool Plate SuperTack)',
+          nozzle: pr === 'fast' ? '0.6 mm (or 0.4 mm)' : '0.4 mm',
+          chamber: 'Open (top glass / door cracked)',
+          tip: 'For articulated toys, keep supports OFF if the model says "print-in-place" and check the Preview tab so joints aren\'t fused!'
+        },
+        functional: {
+          title: 'Functional Household Part',
+          filament: 'PETG or PLA+',
+          layer: pr === 'fast' ? '0.28 mm' : pr === 'smooth' ? '0.16 mm' : '0.20 mm',
+          walls: pr === 'strong' ? '5–6 walls' : '4 walls',
+          infill: pr === 'strong' ? '40% Gyroid' : '25% Gyroid',
+          supports: 'Normal (Auto) or Tree (Auto)',
+          interface: 'Same material (0.2mm Z) or PLA interface for PETG',
+          plate: 'Textured PEI Plate (clean with dish soap)',
+          nozzle: pr === 'fast' ? '0.6 mm' : '0.4 mm',
+          chamber: 'Open for PLA · Semi-closed for PETG',
+          tip: 'Wall loops add way more strength than high infill! Jumping from 2 walls to 4–5 walls makes brackets dramatically tougher.'
+        },
+        miniature: {
+          title: 'Detailed Miniature',
+          filament: 'PLA Matte or PLA+',
+          layer: pr === 'fast' ? '0.12 mm' : '0.08 mm – 0.10 mm',
+          walls: '3–4 walls',
+          infill: pr === 'strong' ? '25% Adaptive Cubic' : '15% Gyroid',
+          supports: 'Tree (Auto) · Slim branches',
+          interface: 'PETG zero-gap (0mm Z) or PVA',
+          plate: 'Cool Plate SuperTack or Textured PEI',
+          nozzle: '0.2 mm (for sharpest detail)',
+          chamber: 'Open (good cooling prevents drooping)',
+          tip: 'Swap a 0.2mm nozzle into one of your dedicated SwapTek tools so you can print minis anytime without swapping nozzles manually.'
+        },
+        tpu: {
+          title: 'Squishy / Flexible TPU',
+          filament: 'TPU 95A / 2.85mm TPU',
+          layer: pr === 'fast' ? '0.24 mm' : pr === 'smooth' ? '0.16 mm' : '0.20 mm',
+          walls: pr === 'strong' ? '4 walls' : '2–3 walls',
+          infill: pr === 'strong' ? '30% Gyroid' : '15% Gyroid (squishier)',
+          supports: 'Off (avoid if possible — hard to remove)',
+          interface: 'Not recommended on TPU',
+          plate: 'Textured PEI (glue stick acts as release agent)',
+          nozzle: '0.4 mm or 0.6 mm (Tool 9 for 2.85mm)',
+          chamber: 'Open',
+          tip: 'Always dry TPU in one of your AMS 3H active 85°C drying slots before printing, and use Tool 9 bypass for 2.85mm flexible filaments!'
+        },
+        outdoor: {
+          title: 'Outdoor / Heat-Resistant',
+          filament: 'ASA (best UV) or ABS',
+          layer: pr === 'fast' ? '0.24 mm' : pr === 'smooth' ? '0.16 mm' : '0.20 mm',
+          walls: pr === 'strong' ? '5 walls' : '4 walls',
+          infill: pr === 'strong' ? '35% Gyroid' : '25% Adaptive Cubic',
+          supports: 'Tree (Auto) or Normal',
+          interface: 'Same material (0.2mm Z distance)',
+          plate: 'Textured PEI (add a Brim to prevent warping)',
+          nozzle: '0.4 mm or 0.6 mm hardened',
+          chamber: 'CLOSED (Preheat chamber to 55–65°C)',
+          tip: 'Keep the H3C door closed and ensure the room is ventilated when printing ASA or ABS. Let the plate cool before flexing the part off.'
+        }
+      };
+      return recipes[uc];
+    }
+
+    function renderWizard() {
+      const ucContainer = document.getElementById('use-case-options');
+      ucContainer.innerHTML = useCases.map(u => {
+        const active = u.id === selectedUseCase;
+        return `
+          <button type="button" data-uc="${u.id}"
+            class="w-full text-left p-3 rounded-xl border transition flex items-center gap-3 ${active
+              ? 'border-bambu-500 bg-bambu-500/10 dark:bg-bambu-500/15'
+              : 'border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60'}">
+            <span class="text-2xl shrink-0">${u.icon}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold ${active ? 'text-bambu-700 dark:text-bambu-400' : ''}">${u.label}</div>
+              <div class="text-xs text-slate-500 dark:text-zinc-400 truncate">${u.desc}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      ucContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedUseCase = btn.dataset.uc;
+          renderWizard();
+        });
+      });
+
+      const prContainer = document.getElementById('priority-options');
+      prContainer.innerHTML = priorities.map(p => {
+        const active = p.id === selectedPriority;
+        return `
+          <button type="button" data-pr="${p.id}"
+            class="w-full text-left p-3 rounded-xl border transition flex items-center gap-3 ${active
+              ? 'border-bambu-500 bg-bambu-500/10 dark:bg-bambu-500/15'
+              : 'border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60'}">
+            <span class="text-xl shrink-0">${p.icon}</span>
+            <div>
+              <div class="text-sm font-bold ${active ? 'text-bambu-700 dark:text-bambu-400' : ''}">${p.label}</div>
+              <div class="text-xs text-slate-500 dark:text-zinc-400">${p.desc}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      prContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPriority = btn.dataset.pr;
+          renderWizard();
+        });
+      });
+
+      const r = getRecipe(selectedUseCase, selectedPriority);
+      document.getElementById('recipe-title').textContent = `${r.title} (${priorities.find(p => p.id === selectedPriority).label})`;
+      document.getElementById('recipe-filament-badge').textContent = r.filament;
+      document.getElementById('recipe-tip').textContent = r.tip;
+
+      const items = [
+        { k: 'Layer Height', v: r.layer },
+        { k: 'Wall Loops', v: r.walls },
+        { k: 'Infill Density & Pattern', v: r.infill },
+        { k: 'Supports', v: r.supports },
+        { k: 'Support Interface', v: r.interface },
+        { k: 'Build Plate', v: r.plate },
+        { k: 'Nozzle Size', v: r.nozzle },
+        { k: 'Chamber Door', v: r.chamber }
+      ];
+      document.getElementById('recipe-grid').innerHTML = items.map(i => `
+        <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">${i.k}</div>
+          <div class="text-sm font-bold mt-1">${i.v}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('copy-settings-btn').addEventListener('click', () => {
+      const r = getRecipe(selectedUseCase, selectedPriority);
+      const prLabel = priorities.find(p => p.id === selectedPriority).label;
+      const summary = [
+        `Bambu Lab H3C Settings — ${r.title} (${prLabel})`,
+        `• Filament: ${r.filament}`,
+        `• Layer Height: ${r.layer}`,
+        `• Wall Loops: ${r.walls}`,
+        `• Infill: ${r.infill}`,
+        `• Supports: ${r.supports}`,
+        `• Support Interface: ${r.interface}`,
+        `• Build Plate: ${r.plate}`,
+        `• Nozzle Size: ${r.nozzle}`,
+        `• Chamber: ${r.chamber}`
+      ].join('\n');
+      copyText(summary);
+    });
+    renderWizard();
+
+    // ---------- TAB 2: H3C & AMS 3H LOADOUT ----------
+    const HYGROSCOPIC = ['PETG', 'TPU', 'PA', 'PVA'];
+    const defaultTools = [
+      { id: 1, material: 'PLA', color: '#00ae42', colorName: 'Bambu Green', nozzle: '0.4', drying: false },
+      { id: 2, material: 'PLA', color: '#06b6d4', colorName: 'Cyan', nozzle: '0.4', drying: false },
+      { id: 3, material: 'PLA', color: '#ec4899', colorName: 'Magenta', nozzle: '0.4', drying: false },
+      { id: 4, material: 'PLA', color: '#facc15', colorName: 'Yellow', nozzle: '0.4', drying: false },
+      { id: 5, material: 'PLA', color: '#18181b', colorName: 'Black', nozzle: '0.4', drying: false },
+      { id: 6, material: 'PLA', color: '#f8fafc', colorName: 'White', nozzle: '0.2', drying: false },
+      { id: 7, material: 'PETG', color: '#64748b', colorName: 'Slate Gray', nozzle: '0.4', drying: true },
+      { id: 8, material: 'ASA', color: '#f97316', colorName: 'Safety Orange', nozzle: '0.6', drying: false },
+      { id: 9, material: 'TPU', color: '#3b82f6', colorName: 'Blue (2.85mm)', nozzle: '0.4', drying: true }
+    ];
+
+    let tools = JSON.parse(localStorage.getItem('h3c_tools') || 'null') || JSON.parse(JSON.stringify(defaultTools));
+    let editingToolId = null;
+
+    function saveTools() {
+      localStorage.setItem('h3c_tools', JSON.stringify(tools));
+    }
+
+    function renderLoadout() {
+      const loadedCount = tools.filter(t => t.material !== 'Empty').length;
+      const dryingCount = tools.filter(t => t.drying).length;
+      const hygroWarnings = tools.filter(t => HYGROSCOPIC.includes(t.material) && !t.drying);
+
+      document.getElementById('stat-loaded').textContent = `${loadedCount} / 9`;
+      document.getElementById('stat-drying').textContent = `${dryingCount} / 2`;
+      document.getElementById('stat-drying').className = `text-2xl font-bold mt-1 ${dryingCount > 2 ? 'text-amber-500' : ''}`;
+      document.getElementById('stat-alerts').textContent = `${hygroWarnings.length}`;
+      document.getElementById('stat-alerts').className = `text-2xl font-bold mt-1 ${hygroWarnings.length > 0 ? 'text-amber-500' : 'text-bambu-600 dark:text-bambu-400'}`;
+      document.getElementById('stat-tool9').textContent = tools[8].material === 'Empty' ? 'Empty' : `${tools[8].material} · ${tools[8].nozzle}mm`;
+
+      // Warning banner
+      const warnBox = document.getElementById('loadout-warnings');
+      const msgs = [];
+      if (dryingCount > 2) {
+        msgs.push(`⚠️ You have <strong>${dryingCount} slots</strong> marked as Active Drying (85°C), but the AMS 3H only has <strong>2 active drying slots</strong>.`);
+      }
+      if (hygroWarnings.length > 0) {
+        msgs.push(`💧 Hygroscopic filament not set to dry: <strong>${hygroWarnings.map(t => `Tool ${t.id} (${t.material})`).join(', ')}</strong>. Consider turning on drying before printing!`);
+      }
+      warnBox.innerHTML = msgs.map(m => `
+        <div class="rounded-xl p-3.5 text-sm bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300">
+          ${m}
+        </div>
+      `).join('');
+
+      // Tool cards
+      document.getElementById('tools-grid').innerHTML = tools.map(t => {
+        const isTool9 = t.id === 9;
+        const isHygro = HYGROSCOPIC.includes(t.material);
+        const needsDryWarn = isHygro && !t.drying;
+        return `
+          <button type="button" data-tool-id="${t.id}"
+            class="text-left bg-white dark:bg-zinc-900 rounded-2xl p-4 border transition hover:border-bambu-500 shadow-sm ${needsDryWarn ? 'border-amber-500/60' : 'border-slate-200 dark:border-zinc-800'}">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold">Tool ${t.id}</span>
+                  ${isTool9 ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">2.85mm Bypass</span>' : '<span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">1.75mm</span>'}
+                </div>
+                <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">AMS 3H Slot ${t.id}</div>
+              </div>
+              <span class="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800">${t.nozzle}mm</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl border border-black/15 dark:border-white/15 shrink-0 shadow-inner"
+                style="background-color: ${t.material === 'Empty' ? 'transparent' : t.color}; ${t.material === 'Empty' ? 'background-image: repeating-linear-gradient(45deg,#94a3b822 0,#94a3b822 4px,transparent 4px,transparent 8px);' : ''}"></div>
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-sm truncate">${t.material}</div>
+                <div class="text-xs text-slate-500 dark:text-zinc-400 truncate">${t.material === 'Empty' ? 'Click to assign spool' : (t.colorName || t.color)}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-zinc-800">
+              ${t.drying ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-400">🔥 85°C Active Dry</span>' : ''}
+              ${needsDryWarn ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">💧 Needs Drying</span>' : ''}
+              ${!t.drying && !needsDryWarn ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400">Ready</span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-tool-id]').forEach(btn => {
+        btn.addEventListener('click', () => openToolModal(Number(btn.dataset.toolId)));
+      });
+    }
+
+    const modal = document.getElementById('tool-modal');
+    function openToolModal(id) {
+      editingToolId = id;
+      const t = tools.find(x => x.id === id);
+      document.getElementById('modal-tool-title').textContent = `Edit Tool ${t.id}`;
+      document.getElementById('modal-tool-sub').textContent = id === 9
+        ? 'AMS 3H Slot 9 · 2.85mm TPU Bypass'
+        : `AMS 3H Slot ${t.id} · 1.75mm Filament`;
+      document.getElementById('m-material').value = t.material;
+      document.getElementById('m-color').value = t.color;
+      document.getElementById('m-color-name').value = t.colorName || '';
+      document.getElementById('m-nozzle').value = t.nozzle;
+      document.getElementById('m-drying').checked = t.drying;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeToolModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('modal-close').addEventListener('click', closeToolModal);
+    document.getElementById('modal-cancel').addEventListener('click', closeToolModal);
+    document.getElementById('modal-save').addEventListener('click', () => {
+      const t = tools.find(x => x.id === editingToolId);
+      t.material = document.getElementById('m-material').value;
+      t.color = document.getElementById('m-color').value;
+      t.colorName = document.getElementById('m-color-name').value.trim();
+      t.nozzle = document.getElementById('m-nozzle').value;
+      t.drying = document.getElementById('m-drying').checked;
+      saveTools();
+      renderLoadout();
+      closeToolModal();
+      showToast(`Tool ${t.id} updated!`);
+    });
+    document.getElementById('reset-loadout-btn').addEventListener('click', () => {
+      tools = JSON.parse(JSON.stringify(defaultTools));
+      saveTools();
+      renderLoadout();
+      showToast('Loadout reset to defaults.');
+    });
+    renderLoadout();
+
+    // ---------- TAB 3: MATERIAL SAFETY & TIPS ----------
+    const materialsData = [
+      {
+        name: 'PLA', subtitle: 'Everyday Toys & Gifts', safety: 'Kid Safe · Low Odor', safeClass: 'bg-bambu-500/15 text-bambu-700 dark:text-bambu-400',
+        nozzle: '190–220°C', chamber: 'Open (Cool)', dry: 'Optional',
+        notes: 'Easiest material to print! Great for figurines, organizers, and CMYKW color blending. Avoid hot cars—softens around 55°C.'
+      },
+      {
+        name: 'PETG', subtitle: 'Strong & Functional', safety: 'Kid Safe · Low Odor', safeClass: 'bg-bambu-500/15 text-bambu-700 dark:text-bambu-400',
+        nozzle: '230–255°C', chamber: 'Semi-Closed', dry: 'Yes (65°C)',
+        notes: 'More flexible and heat-resistant than PLA. Awesome for household hooks and also makes amazing zero-gap supports for PLA.'
+      },
+      {
+        name: 'TPU', subtitle: 'Squishy & Flexible', safety: 'Low Odor · Supervise', safeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+        nozzle: '220–240°C', chamber: 'Open', dry: 'Must Dry!',
+        notes: 'Rubber-like filament for phone cases and bumpers. Use the H3C Tool 9 bypass for 2.85mm TPU. Print slower for best results.'
+      },
+      {
+        name: 'ABS / ASA', subtitle: 'Outdoor & High Heat', safety: 'Ventilation + Closed Chamber', safeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+        nozzle: '260–280°C', chamber: 'Closed (55–65°C)', dry: 'Recommended',
+        notes: 'Very tough and UV-resistant (ASA). Keep the H3C chamber closed and run filtration/ventilation due to fumes during printing.'
+      },
+      {
+        name: 'PA (Nylon)', subtitle: 'Engineering Gears & Clips', safety: 'Ventilation + Closed Chamber', safeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+        nozzle: '270–310°C', chamber: 'Closed (60–65°C)', dry: 'Must Dry (85°C)!',
+        notes: 'Super durable and wear-resistant. Soaks up moisture fast—keep it in one of the AMS 3H active 85°C drying slots!'
+      },
+      {
+        name: 'PVA', subtitle: 'Dissolvable Support', safety: 'Kid Safe · Low Odor', safeClass: 'bg-bambu-500/15 text-bambu-700 dark:text-bambu-400',
+        nozzle: '190–210°C', chamber: 'Open', dry: 'Must Dry!',
+        notes: 'Water-soluble support material for super complex overhangs. Soak the finished print in warm water and supports dissolve away.'
+      }
+    ];
+    document.getElementById('materials-grid').innerHTML = materialsData.map(m => `
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-lg font-bold">${m.name}</h3>
+            <p class="text-xs text-slate-500 dark:text-zinc-400">${m.subtitle}</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${m.safeClass}">${m.safety}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center my-2">
+          <div class="rounded-lg bg-slate-50 dark:bg-zinc-950 p-2 border border-slate-200 dark:border-zinc-800">
+            <div class="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold">Nozzle</div>
+            <div class="text-xs font-bold mt-0.5">${m.nozzle}</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-zinc-950 p-2 border border-slate-200 dark:border-zinc-800">
+            <div class="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold">Chamber</div>
+            <div class="text-xs font-bold mt-0.5">${m.chamber}</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-zinc-950 p-2 border border-slate-200 dark:border-zinc-800">
+            <div class="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold">Dryer</div>
+            <div class="text-xs font-bold mt-0.5">${m.dry}</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 mt-2 leading-relaxed">${m.notes}</p>
+      </div>
+    `).join('');
+
+    // ---------- TAB 4: PRE-FLIGHT CHECKLIST ----------
+    const checklistDefs = [
+      { id: 'c1', title: 'Correct Orientation', desc: 'Place the flattest, widest side on the build plate using the Lay on Face tool in Bambu Studio.' },
+      { id: 'c2', title: 'Check Layer Height & Strength', desc: 'Match your recipe from the Settings Wizard (walls, infill, layer height).' },
+      { id: 'c3', title: 'Slice & Inspect Preview Tab', desc: 'Look for floating islands, crazy red overhangs, or unexpected support placement.' },
+      { id: 'c4', title: 'Verify Right Build Plate in Slicer', desc: 'Make sure Bambu Studio matches the actual plate sitting inside your H3C (e.g., Textured PEI).' },
+      { id: 'c5', title: 'Clean the Build Plate', desc: 'If touched with fingers, wash with warm water and dish soap and dry completely—no oily prints!' },
+      { id: 'c6', title: 'Confirm AMS 3H & Drying Status', desc: 'Check that PETG, TPU, PA, or PVA are dry and mapped to the right toolhead.' },
+      { id: 'c7', title: 'Check Chamber Door', desc: 'Leave door open/cracked for PLA & TPU. Close it fully for ABS, ASA, or PA.' },
+      { id: 'c8', title: 'Watch the First Layer Go Down', desc: 'Peek at the first 2 minutes on the screen or camera to make sure it sticks cleanly!' }
+    ];
+    let checkedIds = JSON.parse(localStorage.getItem('h3c_checklist') || '[]');
+
+    function renderChecklist() {
+      const pct = Math.round((checkedIds.length / checklistDefs.length) * 100);
+      const count = checkedIds.length;
+      const total = checklistDefs.length;
+      let statusMsg = `${count} of ${total} ready`;
+      if (count > 0 && count < total) statusMsg += ' — almost time to print!';
+      document.getElementById('checklist-status').textContent = statusMsg;
+      document.getElementById('checklist-percent').textContent = `${pct}%`;
+      document.getElementById('checklist-bar').style.width = `${pct}%`;
+      document.getElementById('checklist-congrats').classList.toggle('hidden', pct < 100);
+
+      document.getElementById('checklist-items').innerHTML = checklistDefs.map(item => {
+        const done = checkedIds.includes(item.id);
+        return `
+          <label class="flex items-start gap-3.5 p-4 rounded-2xl bg-white dark:bg-zinc-900 border cursor-pointer transition ${done ? 'border-bambu-500/50 bg-bambu-500/5' : 'border-slate-200 dark:border-zinc-800 hover:border-bambu-500/40'}">
+            <input type="checkbox" data-check="${item.id}" ${done ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-bambu-500 rounded shrink-0" />
+            <div class="flex-1">
+              <div class="text-sm font-bold ${done ? 'line-through text-slate-400 dark:text-zinc-500' : ''}">${item.title}</div>
+              <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">${item.desc}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-check]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.check;
+          if (cb.checked) {
+            if (!checkedIds.includes(id)) checkedIds.push(id);
+          } else {
+            checkedIds = checkedIds.filter(x => x !== id);
+          }
+          localStorage.setItem('h3c_checklist', JSON.stringify(checkedIds));
+          renderChecklist();
+        });
+      });
+    }
+    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+      checkedIds = [];
+      localStorage.setItem('h3c_checklist', JSON.stringify(checkedIds));
+      renderChecklist();
+      showToast('Checklist reset!');
+    });
+    renderChecklist();
+
+    // ---------- TAB 5: TROUBLESHOOTER ----------
+    const symptoms = [
+      {
+        icon: '🕸️', title: 'Stringing / Wispy Hairs',
+        causes: 'Wet filament or slightly too-hot nozzle temperature.',
+        fixes: ['Dry the spool in an AMS 3H active 85°C drying slot for 4–6 hours.', 'Lower nozzle temp by 5°C in Bambu Studio Filament settings.', 'Verify you selected the exact filament profile (e.g., PETG vs PLA).']
+      },
+      {
+        icon: '🥞', title: "First Layer Won't Stick",
+        causes: 'Finger oils on the build plate or wrong plate selected in slicer.',
+        fixes: ['Wash the Textured PEI plate with warm water and plain dish soap.', 'Double-check that the Build Plate dropdown in Bambu Studio matches your plate.', 'Add a Brim (5mm) for tiny or tall skinny prints.']
+      },
+      {
+        icon: '🍌', title: 'Warping / Lifting Corners',
+        causes: 'Part cooling too fast or drafty room.',
+        fixes: ['Close the H3C chamber door for PETG, ABS, ASA, or PA.', 'Add an Outer Brim in Bambu Studio (Others → Bed Adhesion).', 'Lower Aux cooling fan speed if printing flat large parts.']
+      },
+      {
+        icon: '💥', title: 'Weak / Brittle Parts',
+        causes: 'Too few wall loops, low infill, or weak infill pattern.',
+        fixes: ['Increase Wall Loops from 2 to 4 or 5.', 'Switch infill pattern from Grid to Gyroid.', 'Check if filament is wet (brittle popping sound while printing).']
+      },
+      {
+        icon: '🫠', title: 'Rough / Droopy Overhangs',
+        causes: 'Steep angles printed without enough support or cooling.',
+        fixes: ['Enable Tree (Auto) supports in Bambu Studio.', 'Use PETG as a zero-gap Support Interface for PLA prints.', 'Lower layer height (e.g., 0.16mm or 0.12mm) for smoother overhangs.']
+      },
+      {
+        icon: '📉', title: 'Layer Shifting',
+        causes: 'Print curled up and bumped the nozzle, or fast Grid infill crossed itself.',
+        fixes: ['Switch infill from Grid to Gyroid (no crossing lines!).', 'Enable Z-hop when retracting.', 'Clean the build plate so corners stay flat.']
+      }
+    ];
+
+    document.getElementById('troubleshooter-grid').innerHTML = symptoms.map((s, idx) => `
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+        <button type="button" data-sym="${idx}" class="w-full p-5 text-left flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${s.icon}</span>
+            <div>
+              <h3 class="text-sm font-bold">${s.title}</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">${s.causes}</p>
+            </div>
+          </div>
+          <span class="sym-arrow text-slate-400 transition-transform duration-200">▼</span>
+        </button>
+        <div id="sym-body-${idx}" class="hidden px-5 pb-5 pt-1 border-t border-slate-100 dark:border-zinc-800">
+          <div class="text-xs font-bold uppercase tracking-wider text-bambu-600 dark:text-bambu-400 mb-2">Quick Fixes</div>
+          <ul class="space-y-1.5 text-sm text-slate-700 dark:text-zinc-300 list-disc pl-5">
+            ${s.fixes.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('[data-sym]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.sym;
+        const body = document.getElementById(`sym-body-${idx}`);
+        const arrow = btn.querySelector('.sym-arrow');
+        const isOpen = !body.classList.contains('hidden');
+        body.classList.toggle('hidden', isOpen);
+        arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+    });
+
+    // ---------- TAB 6: FAMILY QUEUE & COST ----------
+    let queue = JSON.parse(localStorage.getItem('h3c_queue') || 'null') || [
+      { id: 1, name: 'Gridfinity Desk Bin (2x2)', requester: 'Dad', material: 'Slate Gray PETG', url: '', status: 'Queued' },
+      { id: 2, name: 'Articulated Axolotl', requester: 'Kids', material: 'Magenta + Cyan PLA', url: 'https://makerworld.com', status: 'Printing' }
+    ];
+
+    function saveQueue() {
+      localStorage.setItem('h3c_queue', JSON.stringify(queue));
+    }
+
+    const statusStyles = {
+      Queued: 'bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300',
+      Printing: 'bg-bambu-500/20 text-bambu-700 dark:text-bambu-400',
+      Done: 'bg-blue-500/15 text-blue-700 dark:text-blue-400'
+    };
+
+    function renderQueue() {
+      const list = document.getElementById('queue-list');
+      if (queue.length === 0) {
+        list.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 p-8 text-center text-sm text-slate-500 dark:text-zinc-400">No print requests yet. Add your first family print above!</div>`;
+        return;
+      }
+      list.innerHTML = queue.map(item => `
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm truncate">${item.name}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${statusStyles[item.status]}">${item.status}</span>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-zinc-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>By: <strong>${item.requester}</strong></span>
+              ${item.material ? `<span>· ${item.material}</span>` : ''}
+              ${item.url ? `· <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-bambu-600 dark:text-bambu-400 hover:underline">Open Link ↗</a>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${item.status !== 'Done' ? `
+              <button type="button" data-q-done="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-bambu-500/15 text-bambu-700 dark:text-bambu-400 hover:bg-bambu-500 hover:text-white text-xs font-bold transition">
+                ✓ Done
+              </button>
+            ` : ''}
+            <select data-q-status="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-semibold">
+              <option value="Queued" ${item.status === 'Queued' ? 'selected' : ''}>Queued</option>
+              <option value="Printing" ${item.status === 'Printing' ? 'selected' : ''}>Printing</option>
+              <option value="Done" ${item.status === 'Done' ? 'selected' : ''}>Done</option>
+            </select>
+            <button type="button" data-q-del="${item.id}" aria-label="Delete request"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-q-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = queue.find(x => x.id === Number(btn.dataset.qDone));
+          item.status = 'Done';
+          saveQueue();
+          renderQueue();
+          showToast(`Marked "${item.name}" as Done!`);
+        });
+      });
+      list.querySelectorAll('[data-q-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const item = queue.find(x => x.id === Number(sel.dataset.qStatus));
+          item.status = sel.value;
+          saveQueue();
+          renderQueue();
+        });
+      });
+      list.querySelectorAll('[data-q-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          queue = queue.filter(x => x.id !== Number(btn.dataset.qDel));
+          saveQueue();
+          renderQueue();
+          showToast('Removed from queue.');
+        });
+      });
+    }
+
+    document.getElementById('queue-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('q-name').value.trim();
+      const requester = document.getElementById('q-requester').value.trim();
+      const material = document.getElementById('q-material').value.trim();
+      const url = document.getElementById('q-url').value.trim();
+      if (!name || !requester) return;
+      queue.unshift({ id: Date.now(), name, requester, material, url, status: 'Queued' });
+      saveQueue();
+      renderQueue();
+      e.target.reset();
+      showToast('Added to family print queue!');
+    });
+    renderQueue();
+
+    // Cost Estimator
+    function calcCost() {
+      const grams = Math.max(0, Number(document.getElementById('c-grams').value) || 0);
+      const spool = Math.max(0, Number(document.getElementById('c-spool').value) || 0);
+      const hours = Math.max(0, Number(document.getElementById('c-hours').value) || 0);
+      const rate = Math.max(0, Number(document.getElementById('c-rate').value) || 0);
+
+      const filamentCost = (grams / 1000) * spool;
+      const powerCost = hours * 0.18 * rate; // ~180W avg draw estimate
+      const total = filamentCost + powerCost;
+
+      document.getElementById('out-filament').textContent = `$${filamentCost.toFixed(2)}`;
+      document.getElementById('out-power').textContent = `$${powerCost.toFixed(2)}`;
+      document.getElementById('out-total').textContent = `$${total.toFixed(2)}`;
+    }
+    ['c-grams', 'c-spool', 'c-hours', 'c-rate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcCost);
+    });
+    calcCost();
+  </script>
+</body>
+</html>
